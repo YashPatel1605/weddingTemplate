@@ -48,13 +48,15 @@ function Bauble() {
   );
 }
 
-export default function CelebrationCard({ event, image, isFallback }: {
+export default function CelebrationCard({ event, image, isFallback, step }: {
   event: CelebrationEvent;
   image: string;
   isFallback: boolean;
+  step: number;
 }) {
   return (
     <article className={styles.eventCard} data-celebration-card data-theme={event.theme}>
+      <span className={styles.timelineMarker} aria-hidden="true">{String(step).padStart(2, "0")}</span>
       <Bauble />
       <FloralCorners />
       <div className={styles.eventArt} data-fallback={isFallback}>

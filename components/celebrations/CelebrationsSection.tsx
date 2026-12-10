@@ -32,10 +32,11 @@ export default function CelebrationsSection() {
       </CelebrationIntro>
 
       <CelebrationSequence>
-        {events.map((event) => {
+        {events.map((event, index) => {
           const hasArtwork = hasImage(event.image);
           return <CelebrationCard key={event.theme} event={event}
-            image={hasArtwork ? event.image : event.fallbackImage} isFallback={!hasArtwork} />;
+            image={hasArtwork ? event.image : event.fallbackImage} isFallback={!hasArtwork}
+            step={index + 1} />;
         })}
       </CelebrationSequence>
     </section>

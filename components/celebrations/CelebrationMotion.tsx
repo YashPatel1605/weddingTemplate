@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { Children, useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { motion, useInView } from "motion/react";
 import styles from "./Celebrations.module.css";
@@ -62,82 +62,39 @@ export function CelebrationSequence({ children }: { children: ReactNode }) {
       media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const cards = Array.from(stage.querySelectorAll<HTMLElement>("[data-celebration-card]"));
-        if (!cards.length) return;
+        const progress = stage.querySelector<HTMLElement>("[data-timeline-progress]");
+        if (!cards.length || !progress) return;
 
-        // Account for the pin spacer when a direct link has already scrolled to a later section.
-        const anchor = document.getElementById(window.location.hash.slice(1));
-        const anchorBounds = anchor?.getBoundingClientRect();
-        const keepAnchor = anchor && anchorBounds && anchorBounds.top < window.innerHeight &&
-          anchorBounds.bottom > 0 && (stage.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING);
+        gsap.fromTo(progress, { scaleY: 0 }, {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: stage,
+            start: "top center",
+            end: "bottom center",
+            scrub: true,
+          },
+        });
 
-        stage.dataset.pinned = "true";
-        const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-        const duration = cards.length;
-        let active = -1;
-
-        // Every card gets a full viewport of scroll, including the time it remains fully visible.
-        timeline.to({}, { duration }, 0);
+        const useSideSlide = window.matchMedia("(min-width: 760px)").matches;
         cards.forEach((card, index) => {
-          const part = (name: string) => card.querySelector<HTMLElement>(`[data-celebration-part="${name}"]`);
-          const bauble = part("bauble");
-          const image = part("image");
-          const title = part("title");
-          const divider = part("divider");
-          const details = [part("date"), part("time"), part("venue")];
-          const link = part("link");
-
-          gsap.set(card, { y: "-40vh", rotation: -4, autoAlpha: 0 });
-          gsap.set(image, { scale: 0.92, opacity: 0 });
-          gsap.set([title, ...details, link], { opacity: 0, y: 12 });
-          gsap.set(link, { visibility: "hidden" });
-          gsap.set(divider, { scaleX: 0 });
-
-          timeline
-            .to(card, { y: 0, rotation: 0, autoAlpha: 1, duration: 0.27, ease: "power2.out" }, index)
-            .to(bauble, { rotation: 8, duration: 0.10, ease: "sine.inOut" }, index)
-            .to(bauble, { rotation: -8, duration: 0.12, ease: "sine.inOut" }, index + 0.10)
-            .to(bauble, { rotation: 0, duration: 0.12, ease: "sine.out" }, index + 0.22)
-            .to(image, { scale: 1, opacity: 1, duration: 0.20, ease: "power1.out" }, index + 0.13)
-            .to(title, { opacity: 1, y: 0, duration: 0.13, ease: "power1.out" }, index + 0.29)
-            .to(divider, { scaleX: 1, duration: 0.12 }, index + 0.39)
-            .to(details, { opacity: 1, y: 0, duration: 0.11, stagger: 0.1 }, index + 0.46)
-            .to(link, { autoAlpha: 1, y: 0, duration: 0.11 }, index + 0.77);
-
-          if (index < duration - 1) {
-            timeline.to(card, { y: "-30vh", autoAlpha: 0, duration: 0.22, ease: "power1.in" }, index + 1);
-          }
+          gsap.fromTo(card, {
+            autoAlpha: 0,
+            x: useSideSlide ? (index % 2 === 0 ? -24 : 24) : 0,
+            y: 30,
+          }, {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 82%",
+              end: "top 57%",
+              scrub: 0.5,
+            },
+          });
         });
-
-        function syncActive() {
-          const next = Math.min(Math.floor(timeline.time()), duration - 1);
-          if (next === active) return;
-          active = next;
-          cards.forEach((card, index) => { card.inert = index !== active; });
-        }
-
-        syncActive();
-        ScrollTrigger.create({
-          trigger: stage,
-          start: "top top",
-          end: () => `+=${stage.clientHeight * duration}`,
-          pin: true,
-          scrub: true,
-          animation: timeline,
-          onUpdate: syncActive,
-          onRefresh: syncActive,
-          onToggle: (trigger) => { stage.dataset.scrubbing = String(trigger.isActive); },
-        });
-
-        const anchorFrame = keepAnchor
-          ? requestAnimationFrame(() => anchor.scrollIntoView({ behavior: "instant" }))
-          : 0;
-
-        return () => {
-          cancelAnimationFrame(anchorFrame);
-          delete stage.dataset.pinned;
-          delete stage.dataset.scrubbing;
-          cards.forEach((card) => { card.inert = false; });
-        };
       });
     }).catch(() => { media?.revert(); });
 
@@ -147,5 +104,17 @@ export function CelebrationSequence({ children }: { children: ReactNode }) {
     };
   }, [isNear]);
 
-  return <div ref={viewport} className={styles.eventStage} data-celebration-stage>{children}</div>;
+  return (
+    <div ref={viewport} className={styles.eventStage} data-celebration-stage>
+      <div className={styles.timelineTrack} aria-hidden="true">
+        <div className={styles.timelineProgress} data-timeline-progress />
+      </div>
+      {Children.map(children, (child, index) => (
+        <div key={`celebration-${index}`} className={styles.timelineRow}
+          data-side={index % 2 === 0 ? "left" : "right"}>
+          {child}
+        </div>
+      ))}
+    </div>
+  );
 }

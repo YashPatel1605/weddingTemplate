@@ -135,42 +135,52 @@
 .eventStage {
   position: relative;
   display: grid;
-  width: 100%;
-  justify-items: center;
-  gap: 82px;
-  padding: 53px 16px 78px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 54px;
+  padding: 52px 16px 78px;
   background:
     linear-gradient(var(--cream), transparent 112px),
     radial-gradient(ellipse at 50% 32%, #f0d6d8 0%, #f8eae1 51%, transparent 75%),
     var(--cream);
 }
 
-.eventStage[data-pinned="true"] {
-  height: 100svh;
-  place-items: center;
-  gap: 0;
-  padding-block: 42px 24px;
-  overflow: clip;
+.timelineTrack {
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  left: 26px;
+  width: 2px;
+  background: #c9a24b45;
+  pointer-events: none;
 }
 
-.eventStage[data-pinned="true"] .eventCard { grid-area: 1 / 1; }
+.timelineProgress {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#c9a24b, #9b6c31);
+  transform: scaleY(0);
+  transform-origin: top;
+}
 
-.eventStage[data-scrubbing="true"] .eventCard,
-.eventStage[data-scrubbing="true"] [data-celebration-part] {
-  will-change: transform, opacity;
+.timelineRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .eventCard {
   --art-light: #fff2cc;
   --art-dark: #f2cc81;
   position: relative;
+  z-index: 1;
   display: grid;
-  width: min(100%, 340px);
+  width: min(340px, calc(100% - 48px));
   min-width: 0;
   aspect-ratio: 3 / 4;
   align-content: start;
   justify-items: center;
   isolation: isolate;
+  justify-self: start;
+  margin-left: 48px;
   padding: 31px 22px 23px;
   border: 1px solid var(--gold);
   border-radius: 15px;
@@ -181,6 +191,36 @@
 }
 
 .eventCard::before { border-radius: 10px; }
+
+.eventCard::after {
+  position: absolute;
+  top: 40px;
+  left: -38px;
+  width: 38px;
+  height: 1px;
+  background: #c9a24b91;
+  content: "";
+}
+
+.timelineMarker {
+  position: absolute;
+  z-index: 2;
+  top: 27px;
+  left: -51px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 4px var(--cream);
+  color: var(--maroon);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .eventCard .floralCorners { opacity: 0.8; }
 .eventCard .floralCorners svg { width: 17%; }
 
@@ -289,11 +329,59 @@
 .map:hover { background: #641925; }
 .map:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
 
-@media (max-height: 580px) {
-  .eventStage[data-pinned="true"] .eventCard { aspect-ratio: auto; padding-block: 18px 14px; }
-  .eventStage[data-pinned="true"] .eventArt { height: clamp(65px, calc(100svh - 245px), 150px); }
-  .eventStage[data-pinned="true"] .eventCard h3 { margin-top: 8px; font-size: 34px; }
-  .eventStage[data-pinned="true"] .map { margin-top: 8px; }
+@media (min-width: 760px) {
+  .eventStage {
+    gap: 64px 0;
+    padding: 56px clamp(20px, 6vw, 80px) 90px;
+  }
+
+  .timelineRow {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  }
+
+  .timelineTrack {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .eventCard {
+    width: min(340px, 100%);
+    margin: 0;
+  }
+
+  .timelineRow[data-side="left"] .eventCard {
+    grid-column: 1;
+    justify-self: end;
+    margin-right: 28px;
+  }
+
+  .timelineRow[data-side="right"] .eventCard {
+    grid-column: 3;
+    justify-self: start;
+    margin-left: 28px;
+  }
+
+  .timelineRow[data-side="left"] .eventCard::after {
+    right: -60px;
+    left: auto;
+    width: 60px;
+  }
+
+  .timelineRow[data-side="right"] .eventCard::after {
+    right: auto;
+    left: -60px;
+    width: 60px;
+  }
+
+  .timelineRow[data-side="left"] .timelineMarker {
+    right: -73px;
+    left: auto;
+  }
+
+  .timelineRow[data-side="right"] .timelineMarker {
+    right: auto;
+    left: -73px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce), (scripting: none) {
@@ -302,4 +390,6 @@
     opacity: 1 !important;
     transform: none !important;
   }
+
+  .timelineProgress { transform: scaleY(1); }
 }

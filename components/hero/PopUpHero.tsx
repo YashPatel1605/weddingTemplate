@@ -52,7 +52,8 @@ export default function PopUpHero() {
 
     reveal
       .to(scene, {
-        "--cover-angle": "-180deg", "--book-shift": "0%", "--book-tilt": "53deg",
+        "--cover-angle": "-180deg", "--book-shift": "0%", "--book-left": "7%",
+        "--book-width": "86%", "--book-ratio": 2.42, "--book-tilt": "53deg",
         "--book-turn": "0deg", "--book-lift": "0%", "--book-scale": 1,
         duration: 1.24, ease: "power2.inOut",
       }, 0)
@@ -145,6 +146,7 @@ export default function PopUpHero() {
     const reveal = timeline.current;
     if (!reveal || phase === "opening" || reveal.isActive()) return;
 
+    if (phase === "closed") window.dispatchEvent(new Event("wedding-invitation:open-book"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const orientation = window.DeviceOrientationEvent as OrientationAPI | undefined;
     if (orientation?.requestPermission && !orientationRequested.current && !reducedMotion) {
@@ -197,9 +199,16 @@ export default function PopUpHero() {
                 <div className={styles.coverFront}>
                   <Image src="/hero/book-base.png" alt="" width={352} height={243}
                     priority sizes="(max-width: 600px) 56vw, 420px" draggable={false} />
+                  <div className={styles.coverSpine} aria-hidden="true" />
                   <div className={styles.coverSeal} aria-hidden="true">
                     <Lotus />
-                    <span>A &amp; K</span>
+                    <span className={styles.coverLabel}>Wedding invitation</span>
+                    <span className={styles.coverNames}>
+                      <span>Arjun</span>
+                      <span>&amp;</span>
+                      <span>Kiara</span>
+                    </span>
+                    <span className={styles.coverDate}>20 February 2027</span>
                   </div>
                   {phase === "closed" && (
                     <button type="button" data-hero-interactive className={styles.coverTrigger}
