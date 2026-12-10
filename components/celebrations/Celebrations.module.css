@@ -1,0 +1,305 @@
+﻿.section {
+  --paper: #fffdf8;
+  --cream: #fbf6ee;
+  --gold: #c9a24b;
+  --bronze: #865b24;
+  --maroon: #7a1f2b;
+  --navy: #2e3a4f;
+  color: var(--navy);
+  background:
+    radial-gradient(ellipse 720px 460px at 50% 9%, #f2d8da, transparent 72%),
+    var(--cream);
+}
+
+.intro {
+  display: grid;
+  justify-items: center;
+  padding: clamp(58px, 10svh, 102px) 16px clamp(48px, 8svh, 83px);
+  text-align: center;
+}
+
+.intro h2 {
+  color: var(--maroon);
+  font-family: var(--font-names), "Brush Script MT", cursive;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.intro p {
+  max-width: 32ch;
+  margin-top: 8px;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+@media (min-width: 768px) {
+  .intro h2 { font-size: clamp(49px, 7vw, 69px); }
+}
+
+.couplePerspective {
+  width: min(100%, 510px);
+  margin-top: clamp(28px, 6vw, 45px);
+  perspective: 1200px;
+}
+
+.coupleCard {
+  position: relative;
+  display: grid;
+  aspect-ratio: 5 / 4;
+  padding: clamp(14px, 4vw, 24px);
+  place-items: center;
+  isolation: isolate;
+  border: 1px solid var(--gold);
+  background: var(--paper);
+  box-shadow: 0 17px 40px #75423315;
+  transform-origin: center bottom;
+}
+
+.coupleCard::before,
+.eventCard::before {
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px solid #c9a24b65;
+  pointer-events: none;
+  content: "";
+}
+
+.coupleArt {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 68%, #f5e1dc, #fcf4e7 62%, #fffcf6);
+}
+
+.coupleArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.coupleArt[data-fallback="true"] {
+  width: 78%;
+  border: 1px solid #c9a24b63;
+  border-radius: 50% 50% 4px 4px / 33% 33% 4px 4px;
+  padding: clamp(14px, 3vw, 25px) 12px 16px;
+}
+
+.floralCorners {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.floralCorners svg {
+  position: absolute;
+  width: min(22%, 103px);
+  height: auto;
+}
+
+.floralCorners [data-corner="nw"] { top: 5px; left: 5px; }
+.floralCorners [data-corner="ne"] { top: 5px; right: 5px; transform: scaleX(-1); }
+.floralCorners [data-corner="sw"] { bottom: 5px; left: 5px; transform: scaleY(-1); }
+.floralCorners [data-corner="se"] { bottom: 5px; right: 5px; transform: scale(-1); }
+
+.lantern {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: clamp(23px, 8%, 39px);
+  pointer-events: none;
+  transform-origin: center top;
+}
+
+.lantern[data-side="left"] { left: 10%; }
+.lantern[data-side="right"] { right: 10%; }
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .intro[data-in-view="true"] .lantern { animation: lanternSwing 3.2s ease-in-out infinite alternate; }
+  .intro[data-in-view="true"] .lantern[data-side="right"] { animation-delay: -0.6s; }
+}
+
+@keyframes lanternSwing {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+.eventStage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 82px;
+  padding: 53px 16px 78px;
+  background:
+    linear-gradient(var(--cream), transparent 112px),
+    radial-gradient(ellipse at 50% 32%, #f0d6d8 0%, #f8eae1 51%, transparent 75%),
+    var(--cream);
+}
+
+.eventStage[data-pinned="true"] {
+  height: 100svh;
+  place-items: center;
+  gap: 0;
+  padding-block: 42px 24px;
+  overflow: clip;
+}
+
+.eventStage[data-pinned="true"] .eventCard { grid-area: 1 / 1; }
+
+.eventStage[data-scrubbing="true"] .eventCard,
+.eventStage[data-scrubbing="true"] [data-celebration-part] {
+  will-change: transform, opacity;
+}
+
+.eventCard {
+  --art-light: #fff2cc;
+  --art-dark: #f2cc81;
+  position: relative;
+  display: grid;
+  width: min(100%, 340px);
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  align-content: start;
+  justify-items: center;
+  isolation: isolate;
+  padding: 31px 22px 23px;
+  border: 1px solid var(--gold);
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow: 0 19px 37px #75423322;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.eventCard::before { border-radius: 10px; }
+.eventCard .floralCorners { opacity: 0.8; }
+.eventCard .floralCorners svg { width: 17%; }
+
+.eventCard[data-theme="mehendi"] { --art-light: #eef0d5; --art-dark: #b6ccb1; }
+.eventCard[data-theme="sangeet"] { --art-light: #f7e4ec; --art-dark: #dbb4c0; }
+.eventCard[data-theme="wedding"] { --art-light: #f7ddd4; --art-dark: #e6aebe; }
+
+.bauble {
+  position: absolute;
+  z-index: 3;
+  top: -45px;
+  left: calc(50% - 15px);
+  width: 30px;
+  pointer-events: none;
+  transform-origin: center top;
+}
+
+.eventArt {
+  position: relative;
+  display: grid;
+  width: min(100%, 285px);
+  height: clamp(142px, 43vw, 175px);
+  overflow: hidden;
+  border: 1px solid #c9a24b9c;
+  border-radius: 50% 50% 4px 4px / 52% 52% 4px 4px;
+  background: radial-gradient(ellipse at 52% 70%, var(--art-light), var(--art-dark));
+}
+
+.eventArtImage {
+  position: absolute;
+  inset: 0;
+}
+
+.eventArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.eventArt[data-fallback="true"] .eventArtImage { inset: 14% 13% 3%; }
+.eventArt[data-fallback="true"] img { object-fit: contain; }
+
+.eventCard h3 {
+  position: relative;
+  z-index: 2;
+  margin: 14px 0 5px;
+  color: var(--maroon);
+  font-family: var(--font-names), "Brush Script MT", cursive;
+  font-size: clamp(36px, 10vw, 45px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.divider {
+  display: flex;
+  width: min(70%, 165px);
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  color: var(--bronze);
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+  height: 1px;
+  background: #c9a24b91;
+  content: "";
+}
+
+.eventDetails {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.17;
+}
+
+.eventDetails time {
+  color: var(--maroon);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.map {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 0 17px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--maroon);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.map:hover { background: #641925; }
+.map:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
+
+@media (max-height: 580px) {
+  .eventStage[data-pinned="true"] .eventCard { aspect-ratio: auto; padding-block: 18px 14px; }
+  .eventStage[data-pinned="true"] .eventArt { height: clamp(65px, calc(100svh - 245px), 150px); }
+  .eventStage[data-pinned="true"] .eventCard h3 { margin-top: 8px; font-size: 34px; }
+  .eventStage[data-pinned="true"] .map { margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .introText,
+  .coupleCard {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
